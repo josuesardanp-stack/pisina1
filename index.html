@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puerto Sopachuy — El Oasis de las Montañas</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --ocean: #006994;
+            --ocean-dark: #003d5c;
+            --turquoise: #40e0d0;
+            --sand: #f5e6c8;
+            --gold: #ffd700;
+            --sunset: #ff6b6b;
+            --forest: #2d5a27;
+            --night: #0a1628;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--night);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ===== PANTALLA DE CARGA (Loader) ===== */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, #001f3f 0%, #003d5c 50%, #006994 100%);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 1s ease, visibility 1s;
+        }
+        #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-pool {
+            width: 200px; height: 100px; border: 4px solid rgba(255,255,255,0.3);
+            border-radius: 0 0 100px 100px; position: relative; overflow: hidden;
+            animation: poolPulse 2s ease-in-out infinite;
+        }
+        .loader-water {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+            background: linear-gradient(180deg, #40e0d0 0%, #006994 100%);
+            animation: fillPool 2.5s ease-out forwards;
+        }
+        .loader-water::after {
+            content: ''; position: absolute; top: -10px; left: 0; width: 200%; height: 20px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath fill='rgba(255,255,255,0.4)' d='M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E");
+            animation: waveMove 2s linear infinite;
+        }
+        @keyframes fillPool { to { height: 85%; } }
+        @keyframes waveMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        @keyframes poolPulse { 0%, 100% { box-shadow: 0 0 20px rgba(64,224,208,0.3); } 50% { box-shadow: 0 0 40px rgba(64,224,208,0.6); } }
+        .loader-text {
+            margin-top: 30px; font-size: 1.5rem; font-weight: 300; letter-spacing: 8px;
+            text-transform: uppercase; animation: textGlow 2s ease-in-out infinite;
+        }
+        @keyframes textGlow { 0%, 100% { opacity: 0.6; text-shadow: 0 0 10px rgba(64,224,208,0.5); } 50% { opacity: 1; text-shadow: 0 0 30px rgba(64,224,208,0.9); } }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            padding: 15px 50px; display: flex; justify-content: space-between; align-items: center;
+            background: rgba(10,22,40,0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(64,224,208,0.2);
+            transition: all 0.4s ease;
+        }
+        nav.scrolled { padding: 10px 50px; background: rgba(10,22,40,0.95); }
+        .logo {
+            display: flex; align-items: center; gap: 12px; font-family: 'Playfair Display', serif;
+            font-size: 1.6rem; font-weight: 700; color: var(--turquoise);
+            text-shadow: 0 0 20px rgba(64,224,208,0.4);
+        }
+        .logo-icon {
+            width: 45px; height: 45px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--turquoise), var(--ocean));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; box-shadow: 0 0 20px rgba(64,224,208,0.4);
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        .nav-links { display: flex; gap: 35px; list-style: none; }
+        .nav-links a {
+            color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.85rem;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 2px;
+            position: relative; transition: color 0.3s;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+            background: var(--turquoise); transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--turquoise); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ===== SECCIÓN INTRO (Hero con Piscina 3D) ===== */
+        .hero {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; position: relative;
+            background: linear-gradient(180deg, #001f3f 0%, #003d5c 40%, #006994 100%);
+            overflow: hidden; padding-top: 80px;
+        }
+        .pool-3d-container {
+            width: 600px; height: 350px; perspective: 1200px;
+            margin: 40px auto; position: relative; z-index: 2;
+        }
+        .pool-3d {
+            width: 100%; height: 100%; position: relative;
+            transform-style: preserve-3d;
+            animation: poolRotate 20s linear infinite;
+            cursor: grab;
+        }
+        .pool-3d:active { cursor: grabbing; }
+        @keyframes poolRotate {
+            0% { transform: rotateX(60deg) rotateZ(0deg); }
+            100% { transform: rotateX(60deg) rotateZ(360deg); }
+        }
+        .pool-face {
+            position: absolute; border: 2px solid rgba(64,224,208,0.5);
+            background: rgba(0,105,148,0.3); backdrop-filter: blur(5px);
+            box-shadow: inset 0 0 30px rgba(64,224,208,0.2);
+        }
+        .pool-bottom {
+            width: 500px; height: 300px;
+            transform: translateZ(-30px) translateX(50px) translateY(25px);
+            background: linear-gradient(135deg, rgba(0,105,148,0.6), rgba(0,61,92,0.8));
+            display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(3, 1fr);
+        }
+        .pool-tile {
+            border: 1px solid rgba(64,224,208,0.2);
+            background: linear-gradient(135deg, rgba(64,224,208,0.1), rgba(0,105,148,0.2));
+            animation: tileShimmer 3s ease-in-out infinite;
+        }
+        .pool-tile:nth-child(odd) { animation-delay: 0.5s; }
+        @keyframes tileShimmer { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+        
+        .pool-side-front, .pool-side-back {
+            width: 500px; height: 30px;
+            transform: translateX(50px) translateY(25px);
+        }
+        .pool-side-front { transform: translateX(50px) translateY(325px) rotateX(-90deg); }
+        .pool-side-back { transform: translateX(50px) translateY(-5px) rotateX(-90deg); }
+        .pool-side-left, .pool-side-right {
+            width: 300px; height: 30px;
+        }
+        .pool-side-left { transform: translateX(50px) translateY(25px) rotateY(90deg); transform-origin: left; }
+        .pool-side-right { transform: translateX(550px) translateY(25px) rotateY(90deg); transform-origin: left; }
+        
+        .pool-water {
+            position: absolute; width: 460px; height: 260px;
+            transform: translateZ(-15px) translateX(70px) translateY(45px);
+            background: linear-gradient(135deg, rgba(64,224,208,0.4), rgba(0,105,148,0.5));
+            border-radius: 4px; overflow: hidden;
+            animation: waterRipple 4s ease-in-out infinite;
+        }
+        .pool-water::before {
+            content: ''; position: absolute; width: 200%; height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            animation: waterShine 6s linear infinite;
+        }
+        @keyframes waterRipple { 0%, 100% { transform: translateZ(-15px) translateX(70px) translateY(45px) scale(1); } 50% { transform: translateZ(-15px) translateX(70px) translateY(45px) scale(1.02); } }
+        @keyframes waterShine { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+        .hero-title {
+            font-family: 'Playfair Display', serif; font-size: 4.5rem;
+            text-align: center; margin-top: 30px;
+            background: linear-gradient(135deg, #fff 0%, var(--turquoise) 50%, var(--gold) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 1.3rem; font-weight: 300; letter-spacing: 6px;
+            text-transform: uppercase; margin-top: 15px; color: rgba(255,255,255,0.7);
+        }
+        .hero-tagline {
+            font-size: 1rem; margin-top: 20px; color: var(--turquoise); font-style: italic;
+        }
+        .scroll-indicator {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            animation: bounce 2s infinite; cursor: pointer;
+        }
+        .scroll-indicator span { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; opacity: 0.6; }
+        .scroll-arrow {
+            width: 24px; height: 40px; border: 2px solid rgba(255,255,255,0.4);
+            border-radius: 12px; display: flex; justify-content: center;
+        }
+        .scroll-arrow::after {
+            content: ''; width: 4px; height: 8px; background: var(--turquoise);
+            border-radius: 2px; margin-top: 8px; animation: scrollDot 2s infinite;
+        }
+        @keyframes bounce { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-10px); } }
+        @keyframes scrollDot { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.3; transform: translateY(12px); } }
+
+        /* ===== RESTO DEL SITIO ===== */
+        section:not(.hero) { padding: 100px 5%; position: relative; overflow: hidden; }
+        .section-header {
+            text-align: center; margin-bottom: 60px; position: relative; z-index: 2;
+        }
+        .section-header h2 {
+            font-family: 'Playfair Display', serif; font-size: 3rem; margin-bottom: 15px;
+            position: relative; display: inline-block;
+        }
+        .section-header h2::after {
+            content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+            width: 80px; height: 3px; background: var(--turquoise);
+            box-shadow: 0 0 15px rgba(64,224,208,0.5);
+        }
+        .section-header p { font-size: 1.1rem; color: rgba(255,255,255,0.7); margin-top: 25px; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        /* GALERÍA */
+        #galeria { background: linear-gradient(180deg, var(--night) 0%, #0d2137 100%); }
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 30px; position: relative; z-index: 2; }
+        .photo-card { position: relative; border-radius: 20px; overflow: hidden; height: 300px; cursor: pointer; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+        .photo-card:hover { transform: translateY(-10px) rotateX(5deg); }
+        .photo-card-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transition: transform 0.6s, filter 0.6s; }
+        .photo-card:hover .photo-card-bg { transform: scale(1.15); filter: brightness(0.7); }
+        .photo-card-overlay { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.9) 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 25px; transition: background 0.4s; }
+        .photo-card:hover .photo-card-overlay { background: linear-gradient(180deg, rgba(0,105,148,0.3) 0%, rgba(0,0,0,0.9) 100%); }
+        .photo-card h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; transform: translateY(20px); opacity: 0; transition: all 0.4s ease 0.1s; }
+        .photo-card:hover h3 { transform: translateY(0); opacity: 1; }
+        .photo-card p { font-size: 0.9rem; color: var(--turquoise); margin-top: 8px; transform: translateY(20px); opacity: 0; transition: all 0.4s ease 0.2s; }
+        .photo-card:hover p { transform: translateY(0); opacity: 1; }
+        .photo-badge { position: absolute; top: 20px; right: 20px; background: rgba(64,224,208,0.9); color: var(--night); padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; transform: scale(0); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .photo-card:hover .photo-badge { transform: scale(1); }
+
+        /* EVENTOS */
+        #eventos { background: linear-gradient(135deg, #1a0a2e 0%, #16213e 50%, #0f3460 100%); position: relative; }
+        .event-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; position: relative; z-index: 2; }
+        .event-visual { position: relative; border-radius: 20px; overflow: hidden; height: 450px; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+        .event-visual img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s; }
+        .event-visual:hover img { transform: scale(1.1); }
+        .event-content h3 { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--gold); margin-bottom: 20px; }
+        .event-content p { font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.8); margin-bottom: 25px; }
+        .event-features { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px; }
+        .event-feature { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 20px; border-radius: 15px; transition: all 0.3s; }
+        .event-feature:hover { background: rgba(64,224,208,0.1); border-color: var(--turquoise); transform: translateX(10px); }
+        .event-feature h4 { font-size: 1rem; margin-bottom: 5px; }
+        .event-feature p { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin: 0; }
+
+        /* SAUNA SECO */
+        #sauna-seco { background: linear-gradient(180deg, #1a0f0a 0%, #2d1f16 50%, #1a0f0a 100%); position: relative; }
+        .sauna-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 2; }
+        .sauna-visual { position: relative; height: 450px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 60px rgba(255,100,0,0.2), inset 0 0 100px rgba(0,0,0,0.5); }
+        .sauna-visual img { width: 100%; height: 100%; object-fit: cover; filter: sepia(0.3) contrast(1.2); }
+        .sauna-content h3 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #ff8844; text-shadow: 0 0 30px rgba(255,100,0,0.4); }
+        .sauna-content .temp-display { font-size: 4rem; font-weight: 900; color: #ff6600; text-shadow: 0 0 40px rgba(255,100,0,0.6); margin: 20px 0; font-family: 'Montserrat', sans-serif; }
+        .sauna-content p { font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.7); }
+        .wood-texture { background: linear-gradient(90deg, #3d2817 0%, #5c3a1e 50%, #3d2817 100%); padding: 20px; border-radius: 10px; margin-top: 25px; border: 2px solid #6b4423; position: relative; overflow: hidden; }
+
+        /* SAUNA HÚMEDO */
+        #sauna-humedo { background: linear-gradient(180deg, #0a1a1a 0%, #0d2b2b 50%, #0a1a1a 100%); position: relative; }
+        .humedo-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 2; }
+        .humedo-visual { position: relative; height: 450px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 60px rgba(64,224,208,0.15); }
+        .humedo-visual img { width: 100%; height: 100%; object-fit: cover; filter: contrast(0.9) brightness(0.9); }
+        .humedo-content h3 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--turquoise); text-shadow: 0 0 30px rgba(64,224,208,0.3); }
+        .humedo-content .humidity-display { font-size: 3rem; font-weight: 900; color: #88dddd; text-shadow: 0 0 30px rgba(64,224,208,0.4); margin: 20px 0; }
+        .humedo-content p { font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.7); }
+
+        /* JACUZZI */
+        #jacuzzi { background: linear-gradient(135deg, #0a0a2e 0%, #1a1a4e 50%, #0a0a2e 100%); position: relative; overflow: hidden; }
+        .jacuzzi-showcase { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; position: relative; z-index: 2; }
+        .jacuzzi-visual { position: relative; height: 450px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 80px rgba(100,0,255,0.3), inset 0 0 60px rgba(0,0,0,0.5); border: 3px solid rgba(100,0,255,0.3); }
+        .jacuzzi-visual img { width: 100%; height: 100%; object-fit: cover; }
+        .jacuzzi-content h3 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: #aa88ff; text-shadow: 0 0 40px rgba(100,0,255,0.4); }
+        .jacuzzi-content p { font-size: 1.1rem; line-height: 1.8; color: rgba(255,255,255,0.7); margin-top: 20px; }
+
+        /* UBICACIÓN */
+        #ubicacion { background: linear-gradient(180deg, #0d2137 0%, var(--night) 100%); }
+        .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+        .map-container { position: relative; border-radius: 20px; overflow: hidden; height: 450px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 2px solid rgba(64,224,208,0.3); }
+        .map-container iframe { width: 100%; height: 100%; border: none; filter: grayscale(0.3) contrast(1.1); }
+        .location-info h3 { font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 20px; color: var(--turquoise); }
+        .location-detail { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 10px; border-left: 3px solid var(--turquoise); transition: all 0.3s; }
+        .location-detail:hover { background: rgba(64,224,208,0.05); transform: translateX(10px); }
+        .location-detail h4 { font-size: 1rem; margin-bottom: 5px; }
+        .location-detail p { font-size: 0.9rem; color: rgba(255,255,255,0.6); margin: 0; }
+
+        /* CONTACTO */
+        #contacto { background: linear-gradient(135deg, #1a0a2e 0%, #0f3460 100%); position: relative; text-align: center; }
+        .contact-container { max-width: 800px; margin: 0 auto; position: relative; z-index: 2; }
+        .contact-container h2 { font-family: 'Playfair Display', serif; font-size: 3.5rem; background: linear-gradient(135deg, #fff, var(--turquoise)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .contact-container > p { font-size: 1.2rem; color: rgba(255,255,255,0.7); margin: 20px 0 40px; }
+        .phone-cta { display: inline-flex; align-items: center; gap: 20px; background: linear-gradient(135deg, rgba(64,224,208,0.2), rgba(0,105,148,0.2)); border: 2px solid var(--turquoise); border-radius: 50px; padding: 20px 50px; font-size: 2rem; font-weight: 700; color: var(--turquoise); text-decoration: none; box-shadow: 0 0 40px rgba(64,224,208,0.3); transition: all 0.4s; position: relative; overflow: hidden; }
+        .phone-cta:hover { transform: scale(1.05); box-shadow: 0 0 60px rgba(64,224,208,0.5); background: linear-gradient(135deg, rgba(64,224,208,0.3), rgba(0,105,148,0.3)); }
+        .whatsapp-btn { display: inline-flex; align-items: center; gap: 10px; margin-top: 30px; background: #25d366; color: #fff; padding: 15px 35px; border-radius: 50px; text-decoration: none; font-weight: 700; font-size: 1.1rem; transition: all 0.3s; box-shadow: 0 10px 30px rgba(37,211,102,0.3); }
+        .whatsapp-btn:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(37,211,102,0.5); }
+
+        /* FOOTER */
+        footer { background: #050a12; padding: 50px 5%; text-align: center; border-top: 1px solid rgba(64,224,208,0.1); }
+        .footer-logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--turquoise); margin-bottom: 20px; }
+        .footer-copy { color: rgba(255,255,255,0.3); font-size: 0.8rem; }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .hero-title { font-size: 2.5rem; }
+            .pool-3d-container { width: 90%; max-width: 400px; height: 250px; }
+            .event-showcase, .sauna-showcase, .humedo-showcase, .jacuzzi-showcase, .location-grid { grid-template-columns: 1fr; }
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="loader-pool">
+            <div class="loader-water"></div>
+        </div>
+        <div class="loader-text">Puerto Sopachuy</div>
+    </div>
+
+    <nav id="navbar">
+        <div class="logo">
+            <div class="logo-icon">PS</div>
+            Puerto Sopachuy
+        </div>
+        <ul class="nav-links">
+            <li><a href="#inicio">Inicio</a></li>
+            <li><a href="#galeria">Galería</a></li>
+            <li><a href="#eventos">Eventos</a></li>
+            <li><a href="#sauna-seco">Sauna Seco</a></li>
+            <li><a href="#sauna-humedo">Sauna Húmedo</a></li>
+            <li><a href="#jacuzzi">Jacuzzi</a></li>
+            <li><a href="#ubicacion">Ubicación</a></li>
+            <li><a href="#contacto">Contacto</a></li>
+        </ul>
+    </nav>
+
+    <section class="hero" id="inicio">
+        <div class="hero-title">Puerto Sopachuy</div>
+        <div class="hero-subtitle">El Oasis de las Montañas</div>
+        <p class="hero-tagline">Descanso, naturaleza y confort en el corazón de los valles de Chuquisaca</p>
+        
+        <div class="pool-3d-container">
+            <div class="pool-3d" id="pool3d">
+                <div class="pool-face pool-bottom">
+                    <div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div>
+                    <div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div>
+                    <div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div><div class="pool-tile"></div>
+                </div>
+                <div class="pool-face pool-side-front"></div>
+                <div class="pool-face pool-side-back"></div>
+                <div class="pool-face pool-side-left"></div>
+                <div class="pool-face pool-side-right"></div>
+                <div class="pool-water"></div>
+            </div>
+        </div>
+
+        <div class="scroll-indicator" onclick="window.scrollTo({top: window.innerHeight, behavior: 'smooth'})">
+            <span>Desplazar</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <section id="galeria">
+        <div class="section-header">
+            <h2>Nuestros Espacios</h2>
+            <p>Conoce cada rincón diseñado para tu desconexión y armonía total.</p>
+        </div>
+        <div class="photo-grid">
+            <div class="photo-card">
+                <div class="photo-card-bg" style="background-image: url('WhatsApp Image 2026-08-13 at 15.27.36.jpeg');"></div>
+                <div class="photo-card-overlay">
+                    <span class="photo-badge">Piscina Principal</span>
+                    <h3>El Gran Chapuzón</h3>
+                    <p>Agua temperada y cristalina rodeada de verde</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-card-bg" style="background-image: url('WhatsApp Image 2026-08-13 at 15.27.37 (2).jpeg');"></div>
+                <div class="photo-card-overlay">
+                    <span class="photo-badge">Tradición</span>
+                    <h3>Rincón de Relax y Mate</h3>
+                    <p>Disfruta momentos únicos al aire libre</p>
+                </div>
+            </div>
+            <div class="photo-card">
+                <div class="photo-card-bg" style="background-image: url('WhatsApp Image 2026-08-13 at 15.30.10.jpg');"></div>
+                <div class="photo-card-overlay">
+                    <span class="photo-badge">Noches Estrelladas</span>
+                    <h3>Fogatero Estelar</h3>
+                    <p>Reuniones inolvidables bajo las estrellas</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="eventos">
+        <div class="event-showcase">
+            <div class="event-visual">
+                <img src="WhatsApp Image 2026-08-13 at 15.29.13.jpeg" alt="Eventos">
+            </div>
+            <div class="event-content">
+                <h3>Eventos y Celebraciones</h3>
+                <p>El escenario perfecto para bodas, aniversarios y reuniones sociales con una vista inigualable hacia las montañas.</p>
+                <div class="event-features">
+                    <div class="event-feature">
+                        <h4>Espacios Amplios</h4>
+                        <p>Capacidad para recibir a todos tus invitados con comodidad.</p>
+                    </div>
+                    <div class="event-feature">
+                        <h4>Atmósfera Única</h4>
+                        <p>Naturaleza y elegancia combinadas en un solo lugar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sauna-seco">
+        <div class="sauna-showcase">
+            <div class="sauna-content">
+                <h3>Sauna Seco Rústico</h3>
+                <div class="temp-display">85°C</div>
+                <p>Calor activo proporcionado por maderos naturales y brasas puras, brindando una limpieza corporal profunda y relajación muscular total.</p>
+                <div class="wood-texture">
+                    <h4 style="color: #ffaa55; margin-bottom: 5px;">Calefacción Tradicional</h4>
+                    <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Madera fina seleccionada para mantener una temperatura envolvente y duradera.</p>
+                </div>
+            </div>
+            <div class="sauna-visual">
+                <img src="WhatsApp Image 2026-08-13 at 15.27.37 (3).jpeg" alt="Sauna Seco">
+            </div>
+        </div>
+    </section>
+
+    <section id="sauna-humedo">
+        <div class="humedo-showcase">
+            <div class="humedo-visual">
+                <img src="WhatsApp Image 2026-08-13 at 16.02.23.jpeg" alt="Sauna Húmedo">
+            </div>
+            <div class="humedo-content">
+                <h3>Sauna Húmedo Revitalizante</h3>
+                <div class="humidity-display">100% Vapor</div>
+                <p>Un baño de vapor purificante diseñado para abrir tus poros, liberar toxinas y despejar las vías respiratorias en un entorno completamente relajante.</p>
+                <div class="wood-texture" style="background: linear-gradient(90deg, #0d2b2b, #104040, #0d2b2b); border-color: var(--turquoise);">
+                    <h4 style="color: var(--turquoise); margin-bottom: 5px;">Esencias Naturales</h4>
+                    <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">Vapor con aromas botánicos de la región para una aromaterapia inigualable.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="jacuzzi">
+        <div class="jacuzzi-showcase">
+            <div class="jacuzzi-content">
+                <h3>Jacuzzi de Hidromasaje</h3>
+                <p>Sumérgete en agua temperada con chorros de hidromasaje activos diseñados para aliviar la tensión diaria. El espacio definitivo para consentir tus sentidos.</p>
+                <div style="margin-top: 25px;">
+                    <span style="display: inline-block; padding: 10px 20px; background: rgba(100,0,255,0.2); border: 1px solid rgba(100,0,255,0.5); border-radius: 20px; color: #aa88ff; font-weight: 600;">Hidromasaje Continuo & Temperatura Controlada</span>
+                </div>
+            </div>
+            <div class="jacuzzi-visual">
+                <img src="WhatsApp Image 2026-08-13 at 16.02.21.jpeg" alt="Jacuzzi">
+            </div>
+        </div>
+    </section>
+
+    <section id="ubicacion">
+        <div class="section-header">
+            <h2>Ubicación</h2>
+            <p>Encuéntranos fácilmente y ven a disfrutar del mejor clima y paisaje.</p>
+        </div>
+        <div class="location-grid">
+            <div class="map-container">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3794.7!2d-64.5!3d-19.4!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTnCsDI0JzAwLjAiUyA2NMKwMzAnMDAuMCJX!5e0!3m2!1ses!2sbo!4v1600000000000!5m2!1ses!2sbo" allowfullscreen="" loading="lazy"></iframe>
+            </div>
+            <div class="location-info">
+                <h3>Cómo Llegar</h3>
+                <div class="location-detail">
+                    <div>
+                        <h4>Sopachuy, Chuquisaca</h4>
+                        <p>Ubicados en la provincia Tomina, con acceso vehicular directo y caminos seguros.</p>
+                    </div>
+                </div>
+                <div class="location-detail">
+                    <div>
+                        <h4>Distancia desde Sucre</h4>
+                        <p>Aproximadamente 197 km de recorrido pavimentado y de tierra firme (3-4 horas de viaje).</p>
+                    </div>
+                </div>
+                <div class="location-detail">
+                    <div>
+                        <h4>Atención Diaria</h4>
+                        <p>Abierto todos los días para recibir visitantes y familias que buscan descanso.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto">
+        <div class="contact-container">
+            <h2>¿Listo para sumergirte?</h2>
+            <p>Reserva tu espacio hoy mismo y prepárate para vivir una experiencia inolvidable en el mejor clima y paisaje de Sopachuy.</p>
+            
+            <a href="tel:+59173469869" class="phone-cta">
+                📞 734 698 69
+            </a>
+            <br>
+            <a href="https://wa.me/59173469869" class="whatsapp-btn" target="_blank" rel="noopener noreferrer">
+                💬 Escríbenos por WhatsApp
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Puerto Sopachuy</div>
+        <p class="footer-copy">© 2026 Puerto Sopachuy. El Oasis de las Montañas. Todos los derechos reservados.</p>
+    </footer>
+
+    <script>
+        // Lógica de la pantalla de carga (Loader)
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            if (loader) {
+                setTimeout(() => {
+                    loader.classList.add('hidden');
+                }, 2500); // 2.5 segundos de animación inicial
+            }
+        });
+
+        // Efecto del Menú de navegación al hacer Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (nav) {
+                if (window.scrollY > 50) {
+                    nav.classList.add('scrolled');
+                } else {
+                    nav.classList.remove('scrolled');
+                }
+            }
+        });
+
+        // Pausar rotación de la piscina 3D al pasar el cursor
+        const pool3d = document.getElementById('pool3d');
+        if (pool3d) {
+            pool3d.addEventListener('mouseenter', () => {
+                pool3d.style.animationPlayState = 'paused';
+            });
+            pool3d.addEventListener('mouseleave', () => {
+                pool3d.style.animationPlayState = 'running';
+            });
+        }
+    </script>
+
+</body>
+</html>
